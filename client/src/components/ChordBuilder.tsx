@@ -6,11 +6,11 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const WHITE_KEYS = ["C", "D", "E", "F", "G", "A", "B"];
 const BLACK_KEYS = [
-  { note: "C#", position: 0 },
-  { note: "D#", position: 1 },
-  { note: "F#", position: 3 },
-  { note: "G#", position: 4 },
-  { note: "A#", position: 5 },
+  { note: "C#", whiteKeyIndex: 0 },  // Between C and D
+  { note: "D#", whiteKeyIndex: 1 },  // Between D and E
+  { note: "F#", whiteKeyIndex: 3 },  // Between F and G
+  { note: "G#", whiteKeyIndex: 4 },  // Between G and A
+  { note: "A#", whiteKeyIndex: 5 },  // Between A and B
 ];
 
 interface ChordBuilderProps {
@@ -87,20 +87,25 @@ export default function ChordBuilder({ targetChord = "C Major", onComplete }: Ch
               );
             })}
             
-            {BLACK_KEYS.map(({ note, position }) => {
+            {BLACK_KEYS.map(({ note, whiteKeyIndex }) => {
               const isSelected = selectedNotes.includes(note);
-              const leftPosition = (position / 7) * 100 + (100 / 7 * 0.7);
+              const whiteKeyWidth = 100 / 7;
+              const blackKeyWidth = whiteKeyWidth * 0.6;
+              const leftPosition = (whiteKeyIndex + 0.7) * whiteKeyWidth - (blackKeyWidth / 2);
               
               return (
                 <button
                   key={note}
                   onClick={() => toggleNote(note)}
-                  className={`absolute h-[62%] w-[10%] z-10 rounded-b-lg border border-border/30 transition-all duration-300 shadow-md ${
+                  className={`absolute h-[62%] z-10 rounded-b-lg border border-border/30 transition-all duration-300 shadow-md ${
                     isSelected
                       ? "bg-primary shadow-lg shadow-primary/40"
                       : "bg-gradient-to-b from-gray-800 to-gray-900 dark:from-gray-900 dark:to-black hover-elevate active-elevate-2"
                   }`}
-                  style={{ left: `${leftPosition}%` }}
+                  style={{ 
+                    left: `${leftPosition}%`,
+                    width: `${blackKeyWidth}%`
+                  }}
                   data-testid={`key-${note}`}
                 >
                   <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium ${
