@@ -1,6 +1,6 @@
 import ModuleCard from "../ModuleCard";
 import { LanguageProvider } from "@/contexts/LanguageContext";
-import intervalsImage from "@assets/generated_images/Musical_intervals_illustration_module_c5698d02.png";
+import intervalsImage from "@assets/generated_images/Wellness_intervals_illustration_1872aa29.png";
 
 export default function ModuleCardExample() {
   return (

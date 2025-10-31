@@ -3,10 +3,10 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import ModuleCard from "@/components/ModuleCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import intervalsImage from "@assets/generated_images/Musical_intervals_illustration_module_c5698d02.png";
-import chordsImage from "@assets/generated_images/Piano_chords_illustration_module_f98b12c1.png";
-import scalesImage from "@assets/generated_images/Musical_scales_illustration_module_2df92a75.png";
-import rhythmImage from "@assets/generated_images/Rhythm_patterns_illustration_module_f499e1a0.png";
+import intervalsImage from "@assets/generated_images/Wellness_intervals_illustration_1872aa29.png";
+import chordsImage from "@assets/generated_images/Wellness_chords_illustration_5be2bb1c.png";
+import scalesImage from "@assets/generated_images/Wellness_scales_illustration_afa5da19.png";
+import rhythmImage from "@assets/generated_images/Wellness_rhythm_illustration_9f46aaf8.png";
 
 export default function LearnPage() {
   const { t } = useLanguage();

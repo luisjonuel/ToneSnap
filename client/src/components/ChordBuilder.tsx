@@ -4,7 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Play, RotateCcw } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const WHITE_KEYS = ["C", "D", "E", "F", "G", "A", "B"];
+const BLACK_KEYS = [
+  { note: "C#", position: 0 },
+  { note: "D#", position: 1 },
+  { note: "F#", position: 3 },
+  { note: "G#", position: 4 },
+  { note: "A#", position: 5 },
+];
 
 interface ChordBuilderProps {
   targetChord?: string;
@@ -56,42 +63,48 @@ export default function ChordBuilder({ targetChord = "C Major", onComplete }: Ch
           )}
         </div>
 
-        <div className="relative h-32 bg-gradient-to-b from-card to-muted/20 rounded-xl overflow-hidden border border-border">
-          <div className="flex h-full">
-            {NOTES.map((note) => {
-              const isBlack = note.includes("#");
+        <div className="relative h-36 bg-gradient-to-b from-card to-muted/20 rounded-xl overflow-hidden border border-border shadow-inner">
+          <div className="flex h-full relative">
+            {WHITE_KEYS.map((note, index) => {
               const isSelected = selectedNotes.includes(note);
-
               return (
                 <button
                   key={note}
                   onClick={() => toggleNote(note)}
-                  className={`relative flex-1 border-r border-border transition-all ${
-                    isBlack
-                      ? `absolute w-[7%] h-[60%] z-10 ${
-                          isSelected
-                            ? "bg-primary"
-                            : "bg-foreground hover-elevate active-elevate-2"
-                        }`
-                      : isSelected
-                      ? "bg-primary/20"
+                  className={`flex-1 border-r border-border/50 transition-all duration-300 relative ${
+                    isSelected
+                      ? "bg-primary/30 shadow-inner"
                       : "bg-background hover-elevate active-elevate-2"
                   }`}
-                  style={
-                    isBlack
-                      ? {
-                          left: `${(NOTES.indexOf(note) - NOTES.filter((n, i) => i < NOTES.indexOf(note) && n.includes("#")).length) * (100 / 7) - 3.5}%`,
-                        }
-                      : undefined
-                  }
                   data-testid={`key-${note}`}
                 >
-                  <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-medium ${
-                    isBlack
-                      ? isSelected
-                        ? "text-primary-foreground"
-                        : "text-background"
-                      : "text-foreground"
+                  <span className={`absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-medium ${
+                    isSelected ? "text-primary font-semibold" : "text-muted-foreground"
+                  }`}>
+                    {note}
+                  </span>
+                </button>
+              );
+            })}
+            
+            {BLACK_KEYS.map(({ note, position }) => {
+              const isSelected = selectedNotes.includes(note);
+              const leftPosition = (position / 7) * 100 + (100 / 7 * 0.7);
+              
+              return (
+                <button
+                  key={note}
+                  onClick={() => toggleNote(note)}
+                  className={`absolute h-[62%] w-[10%] z-10 rounded-b-lg border border-border/30 transition-all duration-300 shadow-md ${
+                    isSelected
+                      ? "bg-primary shadow-lg shadow-primary/40"
+                      : "bg-gradient-to-b from-gray-800 to-gray-900 dark:from-gray-900 dark:to-black hover-elevate active-elevate-2"
+                  }`}
+                  style={{ left: `${leftPosition}%` }}
+                  data-testid={`key-${note}`}
+                >
+                  <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium ${
+                    isSelected ? "text-primary-foreground" : "text-white/70"
                   }`}>
                     {note}
                   </span>
