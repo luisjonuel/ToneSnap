@@ -14,7 +14,7 @@ export default function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-card border-t border-card-border h-16 flex items-center justify-around px-2 z-50 safe-bottom">
+    <nav className="fixed bottom-0 left-0 right-0 glass border-t border-border/50 h-16 flex items-center justify-around px-2 z-50 safe-bottom backdrop-blur-xl">
       {navItems.map(({ path, icon: Icon, label, testId }) => {
         const isActive = location === path;
         return (

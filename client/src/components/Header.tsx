@@ -14,7 +14,7 @@ export default function Header({ streak = 0, showStreak = true }: HeaderProps) {
   const { language, setLanguage } = useLanguage();
 
   return (
-    <header className="sticky top-0 z-40 bg-background border-b border-border px-4 py-3">
+    <header className="sticky top-0 z-40 glass border-b border-border/50 px-4 py-3 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-bold text-primary font-serif">ToneSnap</h1>
