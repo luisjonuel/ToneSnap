@@ -123,42 +123,44 @@ export default function ModulePage() {
                 </div>
               )}
 
-              {currentLesson.type === "quiz" && currentLesson.data && (
+              {currentLesson.type === "quiz" && currentLesson.data ? (
                 <div className="space-y-6">
                   <p className="text-muted-foreground">{currentLesson.content}</p>
-                  {Array.isArray((currentLesson.data as any).questions) && (currentLesson.data as any).questions.map((q: any, idx: number) => (
-                    <ListeningQuiz
-                      key={idx}
-                      question={q.question}
-                      options={q.options.map((opt: string, optIdx: number) => ({
-                        id: String(optIdx),
-                        label: opt,
-                        isCorrect: optIdx === q.correctAnswer,
-                      }))}
-                      onComplete={(correct) => {
-                        console.log(`Quiz ${idx} answered ${correct ? "correctly" : "incorrectly"}`);
-                      }}
-                    />
-                  ))}
+                  {Array.isArray((currentLesson.data as any).questions) ? (currentLesson.data as any).questions.map((q: any, idx: number) => {
+                    return (
+                      <ListeningQuiz
+                        key={idx}
+                        question={q.question}
+                        options={q.options.map((opt: string, optIdx: number) => ({
+                          id: String(optIdx),
+                          label: opt,
+                          isCorrect: optIdx === q.correctAnswer,
+                        }))}
+                        onComplete={(correct) => {
+                          console.log(`Quiz ${idx} answered ${correct ? "correctly" : "incorrectly"}`);
+                        }}
+                      />
+                    );
+                  }) : null}
                 </div>
-              )}
+              ) : null}
 
-              {currentLesson.type === "exercise" && currentLesson.data && (
+              {currentLesson.type === "exercise" && currentLesson.data ? (
                 <div className="space-y-6">
                   <p className="text-muted-foreground">{currentLesson.content}</p>
-                  {typeof currentLesson.data === "object" && (currentLesson.data as any).exerciseType === "chord-builder" && (
+                  {typeof currentLesson.data === "object" && (currentLesson.data as any).exerciseType === "chord-builder" ? (
                     <ChordBuilder
                       targetChord={(currentLesson.data as any).targetChord || "C Major"}
                       onComplete={(notes) => console.log("Chord built:", notes)}
                     />
-                  )}
-                  {typeof currentLesson.data === "object" && (currentLesson.data as any).exerciseType === "interval-builder" && (
+                  ) : null}
+                  {typeof currentLesson.data === "object" && (currentLesson.data as any).exerciseType === "interval-builder" ? (
                     <IntervalBuilder
                       onSelect={(interval) => console.log("Interval selected:", interval)}
                     />
-                  )}
+                  ) : null}
                 </div>
-              )}
+              ) : null}
             </div>
 
             <div className="flex gap-3 pt-6 border-t border-border">

@@ -3,10 +3,13 @@ import { storage } from "./storage";
 import type { InsertLesson } from "@shared/schema";
 
 // This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
-const openai = new OpenAI({
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
-});
+// If the API key is not set, the OpenAI client will be null and we'll use default content generation
+const openai = process.env.AI_INTEGRATIONS_OPENAI_API_KEY
+  ? new OpenAI({
+      baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+      apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
+    })
+  : null;
 
 interface LessonContent {
   title: string;
@@ -45,6 +48,12 @@ For each lesson, provide:
 Return as JSON array of lessons. Use clear, encouraging language suitable for beginners learning music theory.`;
 
   try {
+    if (!openai) {
+      console.warn("OpenAI client not initialized, using default lessons");
+      await createDefaultLessons(moduleId, module.title);
+      return;
+    }
+
     const response = await openai.chat.completions.create({
       model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
       messages: [{ role: "user", content: prompt }],

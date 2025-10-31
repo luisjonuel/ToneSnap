@@ -7,7 +7,7 @@ export async function updateStreak(userId: string): Promise<number> {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   
   if (!stats) {
-    stats = {
+    const newStats: InsertUserStats = {
       userId,
       streak: 1,
       lastActivityDate: now,
@@ -15,7 +15,7 @@ export async function updateStreak(userId: string): Promise<number> {
       modulesCompleted: 0,
       averageScore: 0,
     };
-    await storage.updateUserStats(stats);
+    await storage.updateUserStats(newStats);
     return 1;
   }
 
