@@ -5,7 +5,7 @@ import StatsCard from "@/components/StatsCard";
 import ModuleCard from "@/components/ModuleCard";
 import { Trophy, BookOpen, Target, Clock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import type { Module } from "@shared/schema";
+import type { Module, UserStats } from "@shared/schema";
 import intervalsImage from "@assets/generated_images/Wellness_intervals_illustration_1872aa29.png";
 import chordsImage from "@assets/generated_images/Wellness_chords_illustration_5be2bb1c.png";
 import scalesImage from "@assets/generated_images/Wellness_scales_illustration_afa5da19.png";
@@ -24,11 +24,15 @@ export default function HomePage() {
     queryKey: ["/api/modules"],
   });
 
+  const { data: stats } = useQuery<UserStats>({
+    queryKey: ["/api/users/demo/stats"],
+  });
+
   const recentModules = modules?.slice(0, 2) || [];
 
   return (
     <div className="min-h-screen gradient-wellness pb-20">
-      <Header streak={7} />
+      <Header userId="demo" />
       
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-8">
         <div>
@@ -39,25 +43,25 @@ export default function HomePage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatsCard
             icon={Trophy}
-            value="7"
+            value={stats?.streak?.toString() || "0"}
             label={t("streak")}
             testId="stat-streak"
           />
           <StatsCard
             icon={BookOpen}
-            value="12"
+            value={stats?.modulesCompleted?.toString() || "0"}
             label={t("modulesCompleted")}
             testId="stat-modules"
           />
           <StatsCard
             icon={Target}
-            value="89%"
+            value={`${stats?.averageScore || 0}%`}
             label={t("quizScore")}
             testId="stat-score"
           />
           <StatsCard
             icon={Clock}
-            value="8.5"
+            value={(stats?.totalXP ? (stats.totalXP / 100).toFixed(1) : "0")}
             label={t("timeSpent")}
             testId="stat-time"
           />

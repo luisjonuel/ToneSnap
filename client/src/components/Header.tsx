@@ -3,15 +3,24 @@ import { Moon, Sun, Languages } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import StreakMeter from "./StreakMeter";
+import { useQuery } from "@tanstack/react-query";
+import type { UserStats } from "@shared/schema";
 
 interface HeaderProps {
-  streak?: number;
+  userId?: string;
   showStreak?: boolean;
 }
 
-export default function Header({ streak = 0, showStreak = true }: HeaderProps) {
+export default function Header({ userId = "demo", showStreak = true }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { language, setLanguage } = useLanguage();
+  
+  const { data: stats } = useQuery<UserStats>({
+    queryKey: [`/api/users/${userId}/stats`],
+    enabled: !!userId && showStreak,
+  });
+
+  const streak = stats?.streak || 0;
 
   return (
     <header className="sticky top-0 z-40 glass border-b border-border/50 px-4 py-3 backdrop-blur-xl">

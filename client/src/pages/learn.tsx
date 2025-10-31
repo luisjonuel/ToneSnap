@@ -30,7 +30,7 @@ export default function LearnPage() {
 
   return (
     <div className="min-h-screen gradient-wellness pb-20">
-      <Header streak={7} />
+      <Header userId="demo" />
       
       <main className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         <div>

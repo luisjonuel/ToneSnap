@@ -50,7 +50,8 @@ export default function ModulePage() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users/demo/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users/demo/progress"] });
     },
   });
 
@@ -72,7 +73,7 @@ export default function ModulePage() {
   if (isLoading) {
     return (
       <div className="min-h-screen gradient-wellness pb-20">
-        <Header streak={7} />
+        <Header userId="demo" />
         <main className="max-w-4xl mx-auto px-4 py-6">
           <Skeleton className="h-2 mb-6" />
           <Skeleton className="h-96" />
@@ -85,7 +86,7 @@ export default function ModulePage() {
   if (!lessons || lessons.length === 0) {
     return (
       <div className="min-h-screen gradient-wellness pb-20">
-        <Header streak={7} />
+        <Header userId="demo" />
         <main className="max-w-4xl mx-auto px-4 py-6">
           <Card className="p-8 text-center">
             <p className="text-muted-foreground">No lessons available for this module yet.</p>
@@ -98,7 +99,7 @@ export default function ModulePage() {
 
   return (
     <div className="min-h-screen gradient-wellness pb-20">
-      <Header streak={7} />
+      <Header userId="demo" />
       
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         <div className="space-y-2">

@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserProgressSchema, insertUserStatsSchema } from "@shared/schema";
 import { generateModuleLessons, ensureAllModulesHaveContent } from "./contentService";
+import { updateStreak, updateXP, updateModuleCompletion } from "./streakService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -75,9 +76,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         userId: req.params.userId
       });
+      
+      console.log(`[Progress POST] Saving progress for lesson ${validated.lessonId}, completed: ${validated.completed}`);
       const progress = await storage.updateProgress(validated);
+      console.log(`[Progress POST] Progress saved:`, progress);
+      
+      if (validated.completed) {
+        await updateStreak(req.params.userId);
+        await updateXP(req.params.userId, validated.score || 0);
+        const allProgress = await storage.getUserModuleProgress(req.params.userId, validated.moduleId);
+        console.log(`[Progress POST] All progress for module:`, allProgress.map(p => ({ lessonId: p.lessonId, completed: p.completed })));
+        await updateModuleCompletion(req.params.userId, validated.moduleId, validated.score || 0);
+      }
+      
       res.json(progress);
     } catch (error) {
+      console.error("[Progress POST] Error:", error);
       res.status(400).json({ error: "Invalid progress data" });
     }
   });
