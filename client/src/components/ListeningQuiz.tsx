@@ -51,8 +51,8 @@ export default function ListeningQuiz({ question, options, onComplete }: Listeni
         <button
           onClick={handlePlay}
           disabled={isPlaying}
-          className={`mx-auto w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-lg ${
-            isPlaying ? "bg-primary/20 scale-95 shadow-primary/30" : "gradient-primary hover-elevate active-elevate-2 shadow-primary/50 hover:shadow-xl hover:shadow-primary/60"
+          className={`mx-auto w-20 h-20 rounded-full flex items-center justify-center transition-all duration-500 shadow-lg ${
+            isPlaying ? "bg-primary/20 scale-95 shadow-primary/20 animate-pulse-soft" : "gradient-primary hover-elevate active-elevate-2 shadow-primary/30 hover:shadow-xl hover:shadow-primary/40"
           }`}
           data-testid="button-play-audio"
         >

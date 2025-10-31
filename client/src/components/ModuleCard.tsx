@@ -28,8 +28,8 @@ export default function ModuleCard({
   const isComplete = progress >= 100;
 
   return (
-    <Card className="overflow-hidden hover-elevate active-elevate-2 cursor-pointer transition-all duration-300 hover:shadow-lg hover:shadow-primary/20" data-testid={`module-card-${title.toLowerCase().replace(/\s+/g, '-')}`}>
-      <div className="relative h-40 bg-gradient-to-br from-primary/20 via-primary/10 to-purple-500/10 overflow-hidden">
+    <Card className="overflow-hidden hover-elevate active-elevate-2 cursor-pointer transition-all duration-500 hover:shadow-xl hover:shadow-primary/10" data-testid={`module-card-${title.toLowerCase().replace(/\s+/g, '-')}`}>
+      <div className="relative h-40 bg-gradient-to-br from-primary/15 via-teal-400/10 to-cyan-400/10 overflow-hidden">
         <img
           src={image}
           alt={title}

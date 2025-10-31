@@ -12,11 +12,12 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/20 via-background via-50% to-purple-500/20 flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
-      <Card className="w-full max-w-md p-8 space-y-8 relative backdrop-blur-sm bg-card/80 border-primary/20 shadow-xl">
+    <div className="min-h-screen gradient-wellness flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl animate-breathe"></div>
+      <div className="absolute bottom-20 right-10 w-40 h-40 bg-teal-400/10 rounded-full blur-3xl animate-breathe" style={{ animationDelay: '2s' }}></div>
+      <Card className="w-full max-w-md p-8 space-y-8 relative backdrop-blur-sm bg-card/90 border-primary/10 shadow-xl">
         <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl gradient-primary shadow-lg shadow-primary/30 animate-float">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full gradient-primary shadow-lg shadow-primary/20 animate-float">
             <Music2 className="w-8 h-8 text-primary-foreground" />
           </div>
           <div>

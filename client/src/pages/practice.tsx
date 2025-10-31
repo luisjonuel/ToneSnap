@@ -12,7 +12,7 @@ export default function PracticePage() {
   const [quizKey, setQuizKey] = useState(0);
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen gradient-wellness pb-20">
       <Header streak={7} />
       
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">

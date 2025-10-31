@@ -8,10 +8,10 @@ export default function StreakMeter({ streak }: StreakMeterProps) {
   return (
     <div className="flex items-center gap-2" data-testid="streak-meter">
       <div className="relative">
-        <Flame className={`w-6 h-6 ${streak > 0 ? "text-orange-500 fill-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.5)]" : "text-muted-foreground"}`} />
+        <Flame className={`w-6 h-6 ${streak > 0 ? "text-amber-400 fill-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.4)]" : "text-muted-foreground"}`} />
         {streak > 0 && (
-          <div className="absolute inset-0 animate-glow">
-            <Flame className="w-6 h-6 text-orange-400 fill-orange-400 opacity-60" />
+          <div className="absolute inset-0 animate-pulse-soft">
+            <Flame className="w-6 h-6 text-yellow-300 fill-yellow-300 opacity-40" />
           </div>
         )}
       </div>
