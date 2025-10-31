@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Play, RotateCcw } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const WHITE_KEYS = ["C", "D", "E", "F", "G", "A", "B"];
-const BLACK_KEYS = [
-  { note: "C#", whiteKeyIndex: 0 },  // Between C and D
-  { note: "D#", whiteKeyIndex: 1 },  // Between D and E
-  { note: "F#", whiteKeyIndex: 3 },  // Between F and G
-  { note: "G#", whiteKeyIndex: 4 },  // Between G and A
-  { note: "A#", whiteKeyIndex: 5 },  // Between A and B
+const WHITE_KEYS = [
+  { note: "C", hasBlackKey: true, blackNote: "C#" },
+  { note: "D", hasBlackKey: true, blackNote: "D#" },
+  { note: "E", hasBlackKey: false, blackNote: null },
+  { note: "F", hasBlackKey: true, blackNote: "F#" },
+  { note: "G", hasBlackKey: true, blackNote: "G#" },
+  { note: "A", hasBlackKey: true, blackNote: "A#" },
+  { note: "B", hasBlackKey: false, blackNote: null },
 ];
 
 interface ChordBuilderProps {
@@ -64,56 +65,47 @@ export default function ChordBuilder({ targetChord = "C Major", onComplete }: Ch
         </div>
 
         <div className="relative h-36 bg-gradient-to-b from-card to-muted/20 rounded-xl overflow-hidden border border-border shadow-inner">
-          <div className="flex h-full relative">
-            {WHITE_KEYS.map((note, index) => {
-              const isSelected = selectedNotes.includes(note);
-              return (
-                <button
-                  key={note}
-                  onClick={() => toggleNote(note)}
-                  className={`flex-1 border-r border-border/50 transition-all duration-300 relative ${
-                    isSelected
-                      ? "bg-primary/30 shadow-inner"
-                      : "bg-background hover-elevate active-elevate-2"
-                  }`}
-                  data-testid={`key-${note}`}
-                >
-                  <span className={`absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-medium ${
-                    isSelected ? "text-primary font-semibold" : "text-muted-foreground"
-                  }`}>
-                    {note}
-                  </span>
-                </button>
-              );
-            })}
-            
-            {BLACK_KEYS.map(({ note, whiteKeyIndex }) => {
-              const isSelected = selectedNotes.includes(note);
-              const whiteKeyWidth = 100 / 7;
-              const blackKeyWidth = whiteKeyWidth * 0.6;
-              const leftPosition = (whiteKeyIndex + 1) * whiteKeyWidth - (blackKeyWidth / 2);
+          <div className="flex h-full">
+            {WHITE_KEYS.map(({ note, hasBlackKey, blackNote }) => {
+              const isWhiteSelected = selectedNotes.includes(note);
+              const isBlackSelected = blackNote && selectedNotes.includes(blackNote);
               
               return (
-                <button
-                  key={note}
-                  onClick={() => toggleNote(note)}
-                  className={`absolute h-[65%] z-10 rounded-b-md transition-all duration-300 shadow-lg ${
-                    isSelected
-                      ? "bg-primary shadow-lg shadow-primary/40"
-                      : "bg-gradient-to-b from-gray-900 to-black dark:from-black dark:to-gray-950 hover-elevate active-elevate-2"
-                  }`}
-                  style={{ 
-                    left: `${leftPosition}%`,
-                    width: `${blackKeyWidth}%`
-                  }}
-                  data-testid={`key-${note}`}
-                >
-                  <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] font-semibold whitespace-nowrap ${
-                    isSelected ? "text-primary-foreground" : "text-white"
-                  }`}>
-                    {note}
-                  </span>
-                </button>
+                <div key={note} className="flex-1 relative">
+                  <button
+                    onClick={() => toggleNote(note)}
+                    className={`w-full h-full border-r border-border/50 transition-all duration-300 ${
+                      isWhiteSelected
+                        ? "bg-primary/30 shadow-inner"
+                        : "bg-background hover-elevate active-elevate-2"
+                    }`}
+                    data-testid={`key-${note}`}
+                  >
+                    <span className={`absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-medium ${
+                      isWhiteSelected ? "text-primary font-semibold" : "text-muted-foreground"
+                    }`}>
+                      {note}
+                    </span>
+                  </button>
+                  
+                  {hasBlackKey && blackNote && (
+                    <button
+                      onClick={() => toggleNote(blackNote)}
+                      className={`absolute left-full top-0 h-[65%] w-[60%] -translate-x-1/2 z-10 rounded-b-md transition-all duration-300 shadow-lg ${
+                        isBlackSelected
+                          ? "bg-primary shadow-lg shadow-primary/40"
+                          : "bg-gradient-to-b from-gray-900 to-black dark:from-black dark:to-gray-950 hover-elevate active-elevate-2"
+                      }`}
+                      data-testid={`key-${blackNote}`}
+                    >
+                      <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] font-semibold whitespace-nowrap ${
+                        isBlackSelected ? "text-primary-foreground" : "text-white"
+                      }`}>
+                        {blackNote}
+                      </span>
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
