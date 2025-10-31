@@ -4,6 +4,7 @@ import ProgressRing from "./ProgressRing";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { Lock } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface ModuleCardProps {
   id: string;
@@ -16,6 +17,7 @@ interface ModuleCardProps {
 }
 
 export default function ModuleCard({
+  id,
   title,
   description,
   image,
@@ -24,8 +26,16 @@ export default function ModuleCard({
   onStart,
 }: ModuleCardProps) {
   const { t } = useLanguage();
+  const [, setLocation] = useLocation();
   const isStarted = progress > 0;
   const isComplete = progress >= 100;
+
+  const handleStart = () => {
+    if (!isLocked) {
+      setLocation(`/module/${id}`);
+      onStart?.();
+    }
+  };
 
   return (
     <Card className="overflow-hidden hover-elevate active-elevate-2 cursor-pointer transition-all duration-500 hover:shadow-xl hover:shadow-primary/10" data-testid={`module-card-${title.toLowerCase().replace(/\s+/g, '-')}`}>
@@ -55,7 +65,7 @@ export default function ModuleCard({
           <ProgressRing progress={progress} size="sm" showCheck={isComplete} />
         </div>
         <Button
-          onClick={onStart}
+          onClick={handleStart}
           disabled={isLocked}
           className="w-full"
           variant={isStarted ? "secondary" : "default"}

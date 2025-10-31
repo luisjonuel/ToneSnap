@@ -11,6 +11,7 @@ import HomePage from "@/pages/home";
 import LearnPage from "@/pages/learn";
 import PracticePage from "@/pages/practice";
 import ProfilePage from "@/pages/profile";
+import ModulePage from "@/pages/module";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/learn" component={LearnPage} />
       <Route path="/practice" component={PracticePage} />
       <Route path="/profile" component={ProfilePage} />
+      <Route path="/module/:id" component={ModulePage} />
       <Route component={NotFound} />
     </Switch>
   );

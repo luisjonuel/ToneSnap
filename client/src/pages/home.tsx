@@ -4,29 +4,27 @@ import BottomNav from "@/components/BottomNav";
 import StatsCard from "@/components/StatsCard";
 import ModuleCard from "@/components/ModuleCard";
 import { Trophy, BookOpen, Target, Clock } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { Module } from "@shared/schema";
 import intervalsImage from "@assets/generated_images/Wellness_intervals_illustration_1872aa29.png";
 import chordsImage from "@assets/generated_images/Wellness_chords_illustration_5be2bb1c.png";
 import scalesImage from "@assets/generated_images/Wellness_scales_illustration_afa5da19.png";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const imageMap: Record<string, string> = {
+  "/intervals.png": intervalsImage,
+  "/chords.png": chordsImage,
+  "/scales.png": scalesImage,
+};
 
 export default function HomePage() {
   const { t } = useLanguage();
 
-  const recentModules = [
-    {
-      id: "1",
-      title: "Musical Intervals",
-      description: "Learn the distance between notes",
-      image: intervalsImage,
-      progress: 45,
-    },
-    {
-      id: "2",
-      title: "Chord Construction",
-      description: "Master major and minor chords",
-      image: chordsImage,
-      progress: 20,
-    },
-  ];
+  const { data: modules, isLoading } = useQuery<Module[]>({
+    queryKey: ["/api/modules"],
+  });
+
+  const recentModules = modules?.slice(0, 2) || [];
 
   return (
     <div className="min-h-screen gradient-wellness pb-20">
@@ -67,15 +65,27 @@ export default function HomePage() {
 
         <div>
           <h3 className="text-xl font-semibold text-foreground mb-4">{t("recentModules")}</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {recentModules.map((module) => (
-              <ModuleCard
-                key={module.id}
-                {...module}
-                onStart={() => console.log(`Continue ${module.title}`)}
-              />
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[1, 2].map((i) => (
+                <Skeleton key={i} className="h-80 rounded-lg" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {recentModules.map((module) => (
+                <ModuleCard
+                  key={module.id}
+                  id={module.id}
+                  title={module.title}
+                  description={module.description}
+                  image={imageMap[module.imageUrl || ""] || intervalsImage}
+                  progress={0}
+                  onStart={() => console.log(`Continue ${module.title}`)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </main>
 
