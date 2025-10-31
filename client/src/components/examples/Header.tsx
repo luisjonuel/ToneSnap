@@ -6,7 +6,7 @@ export default function HeaderExample() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <Header streak={7} showStreak={true} />
+        <Header userId="demo" showStreak={true} />
       </LanguageProvider>
     </ThemeProvider>
   );

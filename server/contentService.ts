@@ -1,12 +1,19 @@
 import OpenAI from "openai";
 import { storage } from "./storage";
 import type { InsertLesson } from "@shared/schema";
+import { config } from "./config";
+import { logger } from "./utils/logger";
+import { NotFoundError, ExternalServiceError } from "./utils/errors";
 
-// This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
-const openai = new OpenAI({
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
-});
+// This is using Replit's AI Integrations service, which provides OpenAI-compatible API access
+// If the API key is not set, the OpenAI client will be null and we'll use default content generation
+const cfg = config.get();
+const openai = cfg.aiIntegrationsOpenAIApiKey
+  ? new OpenAI({
+      baseURL: cfg.aiIntegrationsOpenAIBaseUrl,
+      apiKey: cfg.aiIntegrationsOpenAIApiKey,
+    })
+  : null;
 
 interface LessonContent {
   title: string;
@@ -16,17 +23,30 @@ interface LessonContent {
 }
 
 export async function generateModuleLessons(moduleId: string): Promise<void> {
-  const module = await storage.getModule(moduleId);
-  if (!module) {
-    throw new Error("Module not found");
-  }
+  try {
+    const module = await storage.getModule(moduleId);
+    if (!module) {
+      throw new NotFoundError("Module");
+    }
 
-  const existingLessons = await storage.getModuleLessons(moduleId);
-  if (existingLessons.length > 0) {
-    return;
-  }
+    const existingLessons = await storage.getModuleLessons(moduleId);
+    if (existingLessons.length > 0) {
+      logger.info("Module already has lessons, skipping generation", { moduleId });
+      return;
+    }
 
-  const prompt = `You are a music theory educator. Generate a complete learning module for "${module.title}".
+    logger.info("Generating lessons for module", {
+      moduleId,
+      moduleTitle: module.title,
+    });
+
+    if (!openai) {
+      logger.warn("OpenAI client not initialized, using default lessons", { moduleId });
+      await createDefaultLessons(moduleId, module.title);
+      return;
+    }
+
+    const prompt = `You are a music theory educator. Generate a complete learning module for "${module.title}".
 
 Module Description: ${module.description}
 
@@ -44,9 +64,8 @@ For each lesson, provide:
 
 Return as JSON array of lessons. Use clear, encouraging language suitable for beginners learning music theory.`;
 
-  try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      model: "gpt-5",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       max_completion_tokens: 8192,
@@ -54,11 +73,17 @@ Return as JSON array of lessons. Use clear, encouraging language suitable for be
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
-      throw new Error("No content generated");
+      throw new ExternalServiceError("OpenAI", "No content generated");
     }
 
     const result = JSON.parse(content);
     const lessons: LessonContent[] = result.lessons || [];
+
+    if (lessons.length === 0) {
+      logger.warn("AI generated no lessons, using defaults", { moduleId });
+      await createDefaultLessons(moduleId, module.title);
+      return;
+    }
 
     for (let i = 0; i < lessons.length; i++) {
       const lesson = lessons[i];
@@ -72,9 +97,17 @@ Return as JSON array of lessons. Use clear, encouraging language suitable for be
       };
       await storage.createLesson(insertLesson);
     }
+
+    logger.info("Successfully generated AI lessons", {
+      moduleId,
+      lessonsCount: lessons.length,
+    });
   } catch (error) {
-    console.error("Failed to generate lessons:", error);
-    await createDefaultLessons(moduleId, module.title);
+    logger.error("Failed to generate lessons, using defaults", {
+      error,
+      moduleId,
+    });
+    await createDefaultLessons(moduleId, (await storage.getModule(moduleId))?.title || "Unknown");
   }
 }
 
@@ -120,24 +153,39 @@ async function createDefaultLessons(moduleId: string, moduleTitle: string): Prom
   for (const lesson of defaultLessons) {
     await storage.createLesson(lesson);
   }
+
+  logger.info("Created default lessons", {
+    moduleId,
+    lessonsCount: defaultLessons.length,
+  });
 }
 
 export async function ensureAllModulesHaveContent(): Promise<void> {
   try {
+    logger.info("Ensuring all modules have content");
     const modules = await storage.getAllModules();
-    
+
     for (const module of modules) {
       try {
         const lessons = await storage.getModuleLessons(module.id);
         if (lessons.length === 0) {
+          logger.info("Module has no lessons, creating defaults", {
+            moduleId: module.id,
+            moduleTitle: module.title,
+          });
           await createDefaultLessons(module.id, module.title);
         }
       } catch (error) {
-        console.error(`Failed to create lessons for module ${module.id}:`, error);
+        logger.error("Failed to create lessons for module", {
+          error,
+          moduleId: module.id,
+        });
         await createDefaultLessons(module.id, module.title);
       }
     }
+
+    logger.info("Finished ensuring modules have content");
   } catch (error) {
-    console.error("Failed to ensure modules have content:", error);
+    logger.error("Failed to ensure modules have content", { error });
   }
 }

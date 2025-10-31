@@ -1,81 +1,78 @@
-import express, { type Request, Response, NextFunction } from "express";
+import { createApp, setupErrorHandling } from "./app";
 import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
+import { setupVite, serveStatic } from "./vite";
+import { config } from "./config";
+import { logger } from "./utils/logger";
 
-const app = express();
-
-declare module 'http' {
+declare module "http" {
   interface IncomingMessage {
-    rawBody: unknown
+    rawBody: unknown;
   }
 }
-app.use(express.json({
-  verify: (req, _res, buf) => {
-    req.rawBody = buf;
-  }
-}));
-app.use(express.urlencoded({ extended: false }));
 
-app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+async function startServer() {
+  try {
+    const cfg = config.get();
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
+    // Create Express app with middleware
+    const app = createApp();
 
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
+    logger.info("Starting ToneSnap server", {
+      environment: cfg.nodeEnv,
+      port: cfg.port,
+    });
 
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
+    // Register API routes
+    const server = registerRoutes(app);
 
-      log(logLine);
+    // Setup Vite dev server or serve static files
+    if (config.isDevelopment()) {
+      logger.info("Setting up Vite development server");
+      await setupVite(app, server);
+    } else {
+      logger.info("Serving static files");
+      serveStatic(app);
     }
-  });
 
-  next();
-});
+    // Setup error handling (must be last)
+    setupErrorHandling(app);
 
-(async () => {
-  const server = await registerRoutes(app);
+    // Start server
+    server.listen(
+      {
+        port: cfg.port,
+        host: cfg.host,
+        reusePort: true,
+      },
+      () => {
+        logger.info(`Server is running`, {
+          port: cfg.port,
+          host: cfg.host,
+          environment: cfg.nodeEnv,
+        });
+      }
+    );
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+    // Graceful shutdown
+    process.on("SIGTERM", () => {
+      logger.info("SIGTERM signal received: closing HTTP server");
+      server.close(() => {
+        logger.info("HTTP server closed");
+        process.exit(0);
+      });
+    });
 
-    res.status(status).json({ message });
-    throw err;
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
+    process.on("SIGINT", () => {
+      logger.info("SIGINT signal received: closing HTTP server");
+      server.close(() => {
+        logger.info("HTTP server closed");
+        process.exit(0);
+      });
+    });
+  } catch (error) {
+    logger.error("Failed to start server", { error });
+    process.exit(1);
   }
+}
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-  });
-})();
+startServer();
