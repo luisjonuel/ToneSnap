@@ -91,16 +91,16 @@ export default function ChordBuilder({ targetChord = "C Major", onComplete }: Ch
               const isSelected = selectedNotes.includes(note);
               const whiteKeyWidth = 100 / 7;
               const blackKeyWidth = whiteKeyWidth * 0.6;
-              const leftPosition = (whiteKeyIndex + 0.7) * whiteKeyWidth - (blackKeyWidth / 2);
+              const leftPosition = (whiteKeyIndex + 1) * whiteKeyWidth - (blackKeyWidth / 2);
               
               return (
                 <button
                   key={note}
                   onClick={() => toggleNote(note)}
-                  className={`absolute h-[62%] z-10 rounded-b-lg border border-border/30 transition-all duration-300 shadow-md ${
+                  className={`absolute h-[65%] z-10 rounded-b-md transition-all duration-300 shadow-lg ${
                     isSelected
                       ? "bg-primary shadow-lg shadow-primary/40"
-                      : "bg-gradient-to-b from-gray-800 to-gray-900 dark:from-gray-900 dark:to-black hover-elevate active-elevate-2"
+                      : "bg-gradient-to-b from-gray-900 to-black dark:from-black dark:to-gray-950 hover-elevate active-elevate-2"
                   }`}
                   style={{ 
                     left: `${leftPosition}%`,
@@ -108,8 +108,8 @@ export default function ChordBuilder({ targetChord = "C Major", onComplete }: Ch
                   }}
                   data-testid={`key-${note}`}
                 >
-                  <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-medium ${
-                    isSelected ? "text-primary-foreground" : "text-white/70"
+                  <span className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-[9px] font-semibold whitespace-nowrap ${
+                    isSelected ? "text-primary-foreground" : "text-white"
                   }`}>
                     {note}
                   </span>
